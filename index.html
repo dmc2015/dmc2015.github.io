@@ -298,7 +298,7 @@
   <h1>Don McLamb</h1>
   <div class="tagline">Full-Stack Security Engineer &nbsp;|&nbsp; DevSecOps &nbsp;|&nbsp; AppSec Platform &amp; Secure Pipelines</div>
   <div class="meta">Chicago, IL (Remote) &nbsp;•&nbsp; <a href="mailto:mclamb.donald@gmail.com">mclamb.donald@gmail.com</a> &nbsp;•&nbsp; <a href="https://linkedin.com/in/mclambdon">LinkedIn</a> &nbsp;•&nbsp; <a href="https://github.com/dmc2015">GitHub</a></div>
-  <p class="blurb">Full-stack engineer with an M.S. in Cybersecurity and 10+ years shipping production applications. I build internal AppSec tooling, harden deployment pipelines (SAST / SCA / DAST / image signing), and integrate AI-assisted development into day-to-day engineering. Previously reverse-engineered and replaced undocumented authentication for a financial services client's mobile applications; led a SIEM detection-engineering team; currently running a public reusable security pipeline against my own Rails app in production.</p>
+  <p class="blurb">Full-stack engineer with an M.S. in Cybersecurity and nearly 10 years shipping production applications. I build internal AppSec tooling, harden deployment pipelines (SAST / SCA / DAST / image signing), and integrate AI-assisted development into day-to-day engineering. Previously reverse-engineered and replaced undocumented authentication for a financial services client's mobile applications; led a SIEM detection-engineering team; currently running a public reusable security pipeline against my own Rails app in production.</p>
 </header>
 
 <section id="highlights">
@@ -476,11 +476,14 @@
       <span class="sum-meta">Live · Vercel</span>
     </summary>
     <div class="details-body">
-      <p>A serverless chatbot proxying a hosted LLM — built to practice server-side LLM guardrails.</p>
+      <p>A security case study in serverless LLM proxying — the control surface drives the architecture; the user-facing persona sits behind it.</p>
       <ul>
-        <li>Serverless Vercel proxy keeps the Groq API key and system prompt server-side; neither reaches the browser.</li>
-        <li>Per-IP rate limiting, strict input validation, caps on message length and conversation size to limit abuse and protect free-tier quotas.</li>
-        <li>Vanilla JS frontend, zero npm dependencies.</li>
+        <li><strong>Secret containment:</strong> the Groq API key and full system prompt live only in the serverless function — never shipped to or reachable from the browser. <code>.env*</code> is gitignored.</li>
+        <li><strong>Method &amp; shape validation:</strong> POST-only handler; messages must be a non-empty array of <code>user</code> / <code>assistant</code> roles with string content.</li>
+        <li><strong>Size caps:</strong> 2,000 characters per message, 8,000 characters per conversation window (last 20 messages), and <code>max_tokens: 300</code> on the upstream call to bound response size and spend.</li>
+        <li><strong>Per-IP rate limiting:</strong> 20 requests per IP per rolling hour. In-memory and per-instance — a best-effort throttle, not a hard global cap, and labeled as such.</li>
+        <li><strong>Safe rendering of model output:</strong> replies rendered with <code>textContent</code>, not <code>innerHTML</code> — neutralizes HTML/script that the model itself might emit.</li>
+        <li><strong>Minimal supply chain:</strong> zero npm runtime dependencies in frontend or function — Node's built-in <code>fetch</code> only.</li>
       </ul>
       <div class="links">
         <a href="https://darkly-speaking-dexter-llm.vercel.app/">Live</a>
@@ -505,7 +508,7 @@
 </section>
 
 <section id="talks">
-  <h2>Talks &amp; Media</h2>
+  <h2>Talks</h2>
   <div class="talk-embed">
     <h3>Unlocking Remote Data Science with PySyft</h3>
     <div class="talk-meta">OpenMined community demo &nbsp;•&nbsp; Privacy-preserving data engineering</div>
