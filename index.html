@@ -557,18 +557,18 @@
   <details>
     <summary>
       <span class="sum-tag tag eng">Engineering</span>
-      <span class="sum-title">Darkly Speaking Dexter — Serverless LLM Chatbot</span>
-      <span class="sum-meta">Live · Vercel</span>
+      <span class="sum-title">Darkly Speaking Dexter — TypeScript Serverless LLM Chatbot</span>
+      <span class="sum-meta">Live · Vercel · TypeScript</span>
     </summary>
     <div class="details-body">
-      <p>A security case study in serverless LLM proxying — the control surface drives the architecture; the user-facing persona sits behind it.</p>
+      <p>A security case study in serverless LLM proxying — the control surface drives the architecture; the user-facing persona sits behind it. TypeScript frontend + TypeScript serverless function on Vercel.</p>
       <ul>
         <li><strong>Secret containment:</strong> the Groq API key and full system prompt live only in the serverless function — never shipped to or reachable from the browser. <code>.env*</code> is gitignored.</li>
         <li><strong>Method &amp; shape validation:</strong> POST-only handler; messages must be a non-empty array of <code>user</code> / <code>assistant</code> roles with string content.</li>
         <li><strong>Size caps:</strong> 2,000 characters per message, 8,000 characters per conversation window (last 20 messages), and <code>max_tokens: 300</code> on the upstream call to bound response size and spend.</li>
         <li><strong>Per-IP rate limiting:</strong> 20 requests per IP per rolling hour. In-memory and per-instance — a best-effort throttle, not a hard global cap, and labeled as such.</li>
         <li><strong>Safe rendering of model output:</strong> replies rendered with <code>textContent</code>, not <code>innerHTML</code> — neutralizes HTML/script that the model itself might emit.</li>
-        <li><strong>Minimal supply chain:</strong> zero npm runtime dependencies in frontend or function — Node's built-in <code>fetch</code> only.</li>
+        <li><strong>Minimal supply chain:</strong> zero npm runtime dependencies — Node's built-in <code>fetch</code> only.</li>
       </ul>
       <div class="links">
         <a href="https://darkly-speaking-dexter-llm.vercel.app/">Live</a>
