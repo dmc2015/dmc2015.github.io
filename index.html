@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don McLamb — Full-Stack Security Engineer</title>
+<meta name="description" content="Full-stack engineer & security practitioner. M.S. Cybersecurity. AppSec tooling, secure pipelines, SIEM detection, AI-assisted development.">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #555;
+    --soft: #777;
+    --rule: #e0e0e0;
+    --accent: #234a7a;
+    --accent-soft: #e8eef5;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --sec: #7a2323;
+    --eng: #23507a;
+    --talk: #4a7a23;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .nav-name {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    font-size: 15px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  header.hero {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--rule);
+  }
+  header.hero h1 {
+    margin: 0 0 8px 0;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .hero .tagline {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .hero .meta { color: var(--muted); font-size: 14px; }
+  .hero .meta a { color: var(--muted); border-bottom: 1px solid transparent; }
+  .hero .meta a:hover { color: var(--accent); border-bottom-color: var(--accent); text-decoration: none; }
+  .hero .blurb {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--ink);
+    max-width: 680px;
+  }
+
+  section { padding: 44px 0 8px; }
+  section h2 {
+    margin: 0 0 20px 0;
+    font-size: 13px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 18px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .tag.sec { background: #f5e8e8; color: var(--sec); }
+  .tag.eng { background: #e8eef5; color: var(--eng); }
+  .tag.talk { background: #eaf2e4; color: var(--talk); }
+  .card h3 { margin: 0 0 6px 0; font-size: 15px; font-weight: 600; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .card a.jumplink {
+    display: block;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  details {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  details[open] { border-color: var(--accent); }
+  summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: '+';
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+    width: 14px;
+    display: inline-block;
+  }
+  details[open] > summary::before { content: '–'; }
+  summary .sum-title { font-weight: 600; flex: 1; }
+  summary .sum-meta {
+    color: var(--soft);
+    font-size: 13px;
+    font-style: italic;
+    text-align: right;
+  }
+  summary .sum-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .details-body {
+    padding: 14px 18px 18px 44px;
+    border-top: 1px solid var(--rule);
+  }
+  .details-body p { margin: 0 0 10px 0; font-size: 14px; }
+  .details-body ul { margin: 8px 0 0 0; padding-left: 18px; }
+  .details-body li { margin: 4px 0; font-size: 14px; }
+  .details-body .links { margin-top: 10px; font-size: 13px; }
+  .details-body .links a { margin-right: 12px; }
+
+  .creds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .cred {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+  }
+  .cred .label { color: var(--soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+  .cred .name { font-weight: 600; color: var(--ink); }
+  .cred .issuer { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+  .talk-embed {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .talk-embed h3 { margin: 0 0 6px 0; font-size: 16px; font-weight: 600; }
+  .talk-embed .talk-meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .embed-wrap {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+  }
+  .embed-wrap iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .contact-links a {
+    color: var(--ink);
+    padding: 8px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .contact-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--soft);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    header.hero h1 { font-size: 30px; }
+    summary .sum-meta { display: none; }
+    .nav-links a { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-inner">
+    <div class="nav-name">Don McLamb</div>
+    <div class="nav-links">
+      <a href="#highlights">Highlights</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#talks">Talks</a>
+      <a href="#credentials">Credentials</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+<header class="hero" id="top">
+  <h1>Don McLamb</h1>
+  <div class="tagline">Full-Stack Security Engineer &nbsp;|&nbsp; DevSecOps &nbsp;|&nbsp; AppSec Platform &amp; Secure Pipelines</div>
+  <div class="meta">Chicago, IL (Remote) &nbsp;•&nbsp; <a href="mailto:mclamb.donald@gmail.com">mclamb.donald@gmail.com</a> &nbsp;•&nbsp; <a href="https://linkedin.com/in/mclambdon">LinkedIn</a> &nbsp;•&nbsp; <a href="https://github.com/dmc2015">GitHub</a></div>
+  <p class="blurb">Full-stack engineer with an M.S. in Cybersecurity and 10+ years shipping production applications. I build internal AppSec tooling, harden deployment pipelines (SAST / SCA / DAST / image signing), and integrate AI-assisted development into day-to-day engineering. Previously reverse-engineered and replaced undocumented authentication for a financial services client's mobile applications; led a SIEM detection-engineering team; currently running a public reusable security pipeline against my own Rails app in production.</p>
+</header>
+
+<section id="highlights">
+  <h2>Highlights</h2>
+  <div class="highlights">
+    <div class="card">
+      <span class="tag sec">Security</span>
+      <h3>Reusable Security Pipeline</h3>
+      <p>GitHub Actions pipeline — SAST, SCA, secrets, image scan, cosign signing, DAST — applied to a production Rails app.</p>
+      <a class="jumplink" href="#projects">See project →</a>
+    </div>
+    <div class="card">
+      <span class="tag sec">Security</span>
+      <h3>Mobile Auth Rewrite</h3>
+      <p>Reverse-engineered an undocumented hand-rolled authentication system for a financial services client's mobile apps; shipped the replacement without breaking clients.</p>
+      <a class="jumplink" href="#experience">See experience →</a>
+    </div>
+    <div class="card">
+      <span class="tag sec">Security</span>
+      <h3>SIEM Detection Pipelines</h3>
+      <p>Led a 6-person team building high-throughput SIEM log ingestion and threat-detection pipelines at Adlumin.</p>
+      <a class="jumplink" href="#experience">See experience →</a>
+    </div>
+    <div class="card">
+      <span class="tag eng">Engineering</span>
+      <h3>Production Rails at Scale</h3>
+      <p>Full-stack Rails + React on regulated platforms. 90%+ test coverage; page load 1.2s → 0.7s; dashboards cut ~60%.</p>
+      <a class="jumplink" href="#experience">See experience →</a>
+    </div>
+    <div class="card">
+      <span class="tag eng">Engineering</span>
+      <h3>AI-Assisted Development</h3>
+      <p>Daily use of Claude Code + Copilot. Built a serverless LLM chatbot with server-side guardrails, rate limiting, and input validation.</p>
+      <a class="jumplink" href="#projects">See project →</a>
+    </div>
+    <div class="card">
+      <span class="tag talk">Talk</span>
+      <h3>Privacy-Preserving ML (PySyft)</h3>
+      <p>OpenMined community demo — unlocking remote data science with PySyft. Privacy data engineering walkthrough.</p>
+      <a class="jumplink" href="#talks">Watch talk →</a>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <h2>Experience</h2>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag sec">Security</span>
+      <span class="sum-title">Per Scholas — Cyber Security Instructor</span>
+      <span class="sum-meta">Jul 2026 – Present</span>
+    </summary>
+    <div class="details-body">
+      <ul>
+        <li>Teach hands-on cybersecurity training preparing adult learners for entry to mid-level security roles.</li>
+        <li>Curriculum covers CompTIA Security+ domains (threats &amp; vulnerabilities, cryptography, identity &amp; access management, risk management, governance), networking fundamentals, network defense, and Splunk / SIEM basics.</li>
+        <li>Lead lab-based instruction and assessments, monitor learner progress, and give ongoing feedback in coordination with career coaches.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details open>
+    <summary>
+      <span class="sum-tag tag sec">Security</span>
+      <span class="sum-title">BSTX Labs — Principal Engineer (Owner)</span>
+      <span class="sum-meta">Oct 2021 – Present &nbsp;•&nbsp; Remote</span>
+    </summary>
+    <div class="details-body">
+      <p>BSTX Labs is my consulting and exploration entity — a deliberate period spent deepening security engineering experience through client work, building founder-side products, and investing in credentials to inform my next full-time direction. Client security work has taken the largest share of time; founder work and skill-building have run alongside it.</p>
+      <ul>
+        <li><strong>Reverse-engineered and replaced undocumented hand-rolled authentication</strong> for a financial services client's mobile applications — mapped trust boundaries, closed IAM logic gaps, redesigned session handling, and shipped the replacement without breaking existing mobile clients.</li>
+        <li>Integrated continuous security testing into deployment workflows using AWS Inspector and automated scanning; triaged findings and prioritized remediation across client cloud environments.</li>
+        <li>Architected secure AWS environments: VPC segmentation, subnets, NAT gateways, least-privilege IAM, and Lambda-backed serverless services.</li>
+        <li>Built Python-based ETL pipelines across AWS and GCP migrating legacy client data to PostgreSQL with end-to-end encryption; cut processing time 50%.</li>
+        <li>Phased and scoped a monolith-to-microservices migration for the same financial application and aligned leadership on a feature-flag rollout.</li>
+        <li>Founder-side product work under the BSTX entity: shipped <a href="#projects">InsightQR</a> (Rails MVP with billing + QR-based geo analytics), <a href="#projects">Darkly Speaking Dexter</a> (serverless LLM chatbot with server-side guardrails), and the <a href="#projects">Insight Engine Labs reusable security pipeline</a>.</li>
+        <li>Deliberate skill-building investment: M.S. Cybersecurity (University of Maryland), CompTIA Security+ (2026), Splunk Core Certified User (2026), HashiCorp Terraform Associate (in progress).</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag eng">Engineering</span>
+      <span class="sum-title">Dutchie — Senior Software Engineer II</span>
+      <span class="sum-meta">Dec 2021 – Oct 2022 &nbsp;•&nbsp; Remote</span>
+    </summary>
+    <div class="details-body">
+      <ul>
+        <li>Full-stack Rails + React on a regulated commerce platform; applied secure-coding practices across API and frontend; maintained 90%+ test coverage.</li>
+        <li>Prototyped Python ML recommendation models and demoed results to engineers and stakeholders.</li>
+        <li>Led a 2-week internal engineering bootcamp for 12 engineers, including secure-coding fundamentals.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag eng">Engineering</span>
+      <span class="sum-title">Custom Ink — Software Engineer</span>
+      <span class="sum-meta">Feb 2019 – Apr 2021 &nbsp;•&nbsp; Fairfax, VA</span>
+    </summary>
+    <div class="details-body">
+      <ul>
+        <li>Implemented a customer data anonymization service in a production Rails application to meet GDPR requirements.</li>
+        <li>Built frontend and API integration for EasyPost shipping and third-party partner APIs; designed error-handling to surface clear failures and hold vendors accountable to reliability SLAs.</li>
+        <li>Set engineering standards and secure-review practices that reduced technical debt ~25% over 18 months.</li>
+        <li>Cut page load 1.2s → 0.7s and dashboard load ~60% via materialized views and query caching.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag eng">Engineering</span>
+      <span class="sum-title">General Assembly — Lead Software Engineering Instructor</span>
+      <span class="sum-meta">Jun 2018 – Jan 2019 &nbsp;•&nbsp; Washington, DC</span>
+    </summary>
+    <div class="details-body">
+      <ul>
+        <li>Taught Rails, JavaScript, Python, and React — including authentication and authorization fundamentals — to cohorts of 8–15 students.</li>
+        <li>92% satisfaction; 85% of graduates placed in technical roles within 3 months.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag sec">Security</span>
+      <span class="sum-title">Adlumin — Software Engineer &amp; Team Lead, Cybersecurity Platform</span>
+      <span class="sum-meta">Feb 2017 – Jun 2018 &nbsp;•&nbsp; Rosslyn, VA</span>
+    </summary>
+    <div class="details-body">
+      <ul>
+        <li>Led a 6-person engineering team (4 engineers, 2 data scientists) building SIEM log-ingestion and threat-detection pipelines for a cybersecurity product.</li>
+        <li>Built full-text and structured Elasticsearch search over ingested security event data, powering analyst triage workflows.</li>
+        <li>Designed threat and vulnerability visualization dashboards; cut analyst detection and triage latency ~40%.</li>
+        <li>Standardized containerized development environments with Docker; cut developer onboarding from 2 days to 4 hours; improved team velocity ~30%.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="projects">
+  <h2>Projects</h2>
+
+  <details open>
+    <summary>
+      <span class="sum-tag tag sec">Security</span>
+      <span class="sum-title">Insight Engine Labs — Reusable Security Pipeline</span>
+      <span class="sum-meta">Public · GitHub Actions</span>
+    </summary>
+    <div class="details-body">
+      <p>A public reusable GitHub Actions security pipeline applied to a production Rails app.</p>
+      <ul>
+        <li><strong>SAST:</strong> Brakeman</li>
+        <li><strong>SCA:</strong> bundler-audit</li>
+        <li><strong>Secrets:</strong> gitleaks</li>
+        <li><strong>Image scan:</strong> Trivy (OS layer, HIGH / CRITICAL blocking)</li>
+        <li><strong>Signing:</strong> cosign keyless, pushed to GHCR</li>
+        <li><strong>DAST:</strong> OWASP ZAP baseline against production</li>
+        <li><strong>Container hardening:</strong> multi-stage build, non-root user, base image pinned by SHA digest, minimal runtime packages, healthcheck, OCI provenance labels.</li>
+      </ul>
+      <div class="links">
+        <a href="https://github.com/dmc2015/ielabs-sec-deploy">Source (GitHub)</a>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag eng">Engineering</span>
+      <span class="sum-title">Darkly Speaking Dexter — Serverless LLM Chatbot</span>
+      <span class="sum-meta">Live · Vercel</span>
+    </summary>
+    <div class="details-body">
+      <p>A serverless chatbot proxying a hosted LLM — built to practice server-side LLM guardrails.</p>
+      <ul>
+        <li>Serverless Vercel proxy keeps the Groq API key and system prompt server-side; neither reaches the browser.</li>
+        <li>Per-IP rate limiting, strict input validation, caps on message length and conversation size to limit abuse and protect free-tier quotas.</li>
+        <li>Vanilla JS frontend, zero npm dependencies.</li>
+      </ul>
+      <div class="links">
+        <a href="https://darkly-speaking-dexter-llm.vercel.app/">Live</a>
+        <a href="https://github.com/dmc2015/darkly-speaking-dexter-llm">Source</a>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>
+      <span class="sum-tag tag eng">Engineering</span>
+      <span class="sum-title">InsightQR — Rails MVP</span>
+      <span class="sum-meta">Live · Railway</span>
+    </summary>
+    <div class="details-body">
+      <p>Rails MVP with authentication, Stripe billing, and QR-based geolocation analytics for local marketing ROI. Deployed on Railway from a signed GHCR image produced by the Insight Engine Labs pipeline above.</p>
+      <div class="links">
+        <a href="https://insightqr-production.up.railway.app">Live</a>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section id="talks">
+  <h2>Talks &amp; Media</h2>
+  <div class="talk-embed">
+    <h3>Unlocking Remote Data Science with PySyft</h3>
+    <div class="talk-meta">OpenMined community demo &nbsp;•&nbsp; Privacy-preserving data engineering</div>
+    <div class="embed-wrap">
+      <iframe src="https://www.loom.com/embed/54c8baf0403c430cbe45ce8f8d775fc2" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<section id="credentials">
+  <h2>Credentials</h2>
+  <div class="creds">
+    <div class="cred">
+      <div class="label">Degree</div>
+      <div class="name">M.S. Cybersecurity</div>
+      <div class="issuer">University of Maryland</div>
+    </div>
+    <div class="cred">
+      <div class="label">Degree</div>
+      <div class="name">B.S. Sociology &amp; Psychology</div>
+      <div class="issuer">Towson University</div>
+    </div>
+    <div class="cred">
+      <div class="label">Certification</div>
+      <div class="name">CompTIA Security+ (SY0-701)</div>
+      <div class="issuer">2026</div>
+    </div>
+    <div class="cred">
+      <div class="label">Certification</div>
+      <div class="name">Splunk Core Certified User (SPLK-1001)</div>
+      <div class="issuer">2026</div>
+    </div>
+    <div class="cred">
+      <div class="label">In Progress</div>
+      <div class="name">HashiCorp Terraform Associate (004)</div>
+      <div class="issuer">2026</div>
+    </div>
+    <div class="cred">
+      <div class="label">In Progress</div>
+      <div class="name">Kubernetes &amp; Cloud Native Security Associate (KCSA)</div>
+      <div class="issuer">CNCF / Linux Foundation</div>
+    </div>
+    <div class="cred">
+      <div class="label">In Progress</div>
+      <div class="name">Splunk Certified Cybersecurity Defense Engineer (SPLK-5002)</div>
+      <div class="issuer">Splunk</div>
+    </div>
+    <div class="cred">
+      <div class="label">Certification</div>
+      <div class="name">Qualys Vulnerability Management</div>
+      <div class="issuer">2023</div>
+    </div>
+    <div class="cred">
+      <div class="label">Program</div>
+      <div class="name">Web Development Immersive</div>
+      <div class="issuer">General Assembly · Washington, DC</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <div class="contact-links">
+    <a href="mailto:mclamb.donald@gmail.com">Email</a>
+    <a href="https://linkedin.com/in/mclambdon">LinkedIn</a>
+    <a href="https://github.com/dmc2015">GitHub</a>
+    <a href="https://donmclamb.com">donmclamb.com</a>
+  </div>
+</section>
+
+<footer>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</div>
+</body>
+</html>
