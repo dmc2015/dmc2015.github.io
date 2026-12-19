@@ -461,7 +461,7 @@
         <li>Built Python-based ETL pipelines across AWS and GCP migrating legacy client data to PostgreSQL with end-to-end encryption; cut processing time 50%.</li>
         <li>Phased and scoped a monolith-to-microservices migration for the same financial application and aligned leadership on a feature-flag rollout.</li>
         <li>Founder-side product work under the BSTX entity: shipped <a href="#projects">InsightQR</a> (Rails MVP with billing + QR-based geo analytics), <a href="#projects">Darkly Speaking Dexter</a> (serverless LLM chatbot with server-side guardrails), and the <a href="#projects">Insight Engine Labs reusable security pipeline</a>.</li>
-        <li>Deliberate skill-building investment: M.S. Cybersecurity (University of Maryland), CompTIA Security+ (2026), Splunk Core Certified User (2026), HashiCorp Terraform Associate (in progress).</li>
+        <li>Deliberate skill-building investment: M.S. Cybersecurity (University of Maryland University College), CompTIA Security+ (2026), Splunk Core Certified User (2026), HashiCorp Terraform Associate (in progress).</li>
       </ul>
     </div>
   </details>
@@ -566,7 +566,7 @@
         <li><strong>Secret containment:</strong> the Groq API key and full system prompt live only in the serverless function — never shipped to or reachable from the browser. <code>.env*</code> is gitignored.</li>
         <li><strong>Method &amp; shape validation:</strong> POST-only handler; messages must be a non-empty array of <code>user</code> / <code>assistant</code> roles with string content.</li>
         <li><strong>Size caps:</strong> 2,000 characters per message, 8,000 characters per conversation window (last 20 messages), and <code>max_tokens: 300</code> on the upstream call to bound response size and spend.</li>
-        <li><strong>Per-IP rate limiting:</strong> 20 requests per IP per rolling hour. In-memory and per-instance — a best-effort throttle, not a hard global cap, and labeled as such.</li>
+        <li><strong>Per-IP rate limiting:</strong> 20 requests per IP per hour (fixed window). In-memory and per-instance — a best-effort throttle, not a hard global cap, and labeled as such.</li>
         <li><strong>Safe rendering of model output:</strong> replies rendered with <code>textContent</code>, not <code>innerHTML</code> — neutralizes HTML/script that the model itself might emit.</li>
         <li><strong>Minimal supply chain:</strong> zero npm runtime dependencies — Node's built-in <code>fetch</code> only.</li>
       </ul>
@@ -609,7 +609,7 @@
     <div class="cred">
       <div class="label">Degree</div>
       <div class="name">M.S. Cybersecurity</div>
-      <div class="issuer">University of Maryland</div>
+      <div class="issuer">University of Maryland University College</div>
     </div>
     <div class="cred">
       <div class="label">Degree</div>
