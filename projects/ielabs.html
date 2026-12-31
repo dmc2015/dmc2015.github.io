@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IELabs Hardened Deploy — DevSecOps Platform · Don McLamb</title>
+<meta name="description" content="A reusable GitHub Actions security pipeline that ships the same cosign-signed container image to Railway and AWS EKS. Verifiable supply-chain hygiene, codified infrastructure.">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --muted: #555;
+    --soft: #777;
+    --rule: #e0e0e0;
+    --accent: #234a7a;
+    --accent-soft: #e8eef5;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --sec: #7a2323;
+    --eng: #23507a;
+    --ok: #4a7a23;
+    --warn: #8a6a1f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    font-size: 18px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  nav.topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: saturate(180%) blur(10px);
+    -webkit-backdrop-filter: saturate(180%) blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .nav-name {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    font-size: 16px;
+  }
+  .nav-back {
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  header.hero {
+    position: relative;
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  header.hero::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle at center, rgba(35, 74, 122, 0.08), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  header.hero > * { position: relative; z-index: 1; }
+  .eyebrow {
+    color: var(--accent);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  header.hero h1 {
+    margin: 0 0 12px 0;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--ink) 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+  .tagline {
+    font-size: 18px;
+    color: var(--ink);
+    max-width: 760px;
+    margin: 0;
+  }
+
+  section { padding: 44px 0 8px; }
+  section h2 {
+    margin: 0 0 20px 0;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section h2::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  p { margin: 0 0 14px 0; }
+  ul { margin: 8px 0 14px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .gates {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 14px 0;
+    font-size: 15.5px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .gates th, .gates td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .gates thead th {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+  }
+  .gates tr:last-child td { border-bottom: none; }
+  .gates td.tool { font-weight: 600; white-space: nowrap; }
+  .gates td.scope { color: var(--muted); }
+  .pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.block { background: #f5e8e8; color: var(--sec); }
+  .pill.report { background: #f3ece0; color: var(--warn); }
+  .pill.ship { background: #e8eef5; color: var(--eng); }
+
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 6px 0 14px 0;
+  }
+  .proof a {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 16px 18px;
+    color: var(--ink);
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .proof a:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(35, 74, 122, 0.08);
+  }
+  .proof .label {
+    font-size: 12px;
+    color: var(--soft);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .proof .url {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  figure {
+    margin: 20px 0 28px 0;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-bottom: 1px solid var(--rule);
+  }
+  figcaption {
+    padding: 12px 18px 14px;
+    font-size: 14.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--soft);
+    font-size: 14px;
+    text-align: center;
+  }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 600px) {
+    header.hero h1 { font-size: 30px; }
+    .gates { font-size: 14px; }
+    .gates th, .gates td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-inner">
+    <div class="nav-name">Don McLamb</div>
+    <a class="nav-back" href="../index.html">← Portfolio</a>
+  </div>
+</nav>
+
+<div class="page">
+
+<header class="hero" id="top">
+  <div class="eyebrow">Project · Platform Security</div>
+  <h1>IELabs Hardened Deploy — DevSecOps Platform</h1>
+  <p class="tagline">A reusable GitHub Actions security pipeline that ships the same cosign-signed container image to two production targets: Railway (PaaS) and AWS EKS (Terraform-managed).</p>
+</header>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>A reusable GitHub Actions workflow — public, consumed by a production Rails app — runs SAST, SCA, secrets scanning, and container vulnerability scanning as gates; builds and <code>cosign</code>-keyless-signs the image to GHCR; and runs an OWASP ZAP baseline DAST against the live site after deploy. The signature binds the commit, the workflow run, and the image digest together, so anyone pulling the image can verify it came from that exact run.</p>
+  <p>The same signed image ships to two targets: Railway as always-on production, and a Terraform-managed AWS EKS cluster as a parallel target. Infrastructure is fully codified — VPC, EKS control plane and managed nodegroup, RDS Postgres with Secrets Manager-sourced credentials, IAM / IRSA for cluster add-ons, ACM-issued TLS at the ALB, Cloudflare DNS. Spin-up and tear-down are scripted; the EKS cluster comes up for demos and comes back down when idle.</p>
+</section>
+
+<section id="pipeline">
+  <h2>Pipeline gates</h2>
+  <table class="gates">
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>Scope</th>
+        <th>Posture</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tool">Brakeman</td>
+        <td class="scope">Rails SAST</td>
+        <td><span class="pill block">Blocks</span></td>
+        <td>Clean baseline; any new finding is a real signal on this codebase.</td>
+      </tr>
+      <tr>
+        <td class="tool">gitleaks</td>
+        <td class="scope">Full git-history secrets</td>
+        <td><span class="pill block">Blocks</span></td>
+        <td>Zero tolerance; a credential in history is a credential leaked.</td>
+      </tr>
+      <tr>
+        <td class="tool">Trivy</td>
+        <td class="scope">Container image, OS layer, HIGH / CRITICAL, fixed-only</td>
+        <td><span class="pill block">Blocks</span></td>
+        <td>Scoped to <em>fixed</em> CVEs so the gate is actionable — not noise from upstream advisories with no patch.</td>
+      </tr>
+      <tr>
+        <td class="tool">bundler-audit</td>
+        <td class="scope">Ruby SCA (Gemfile.lock)</td>
+        <td><span class="pill report">Reports</span></td>
+        <td>Report-only until the Rails 7.1 → 7.2 upgrade clears the backlog; flipping to blocking is the upgrade's completion criterion.</td>
+      </tr>
+      <tr>
+        <td class="tool">cosign keyless</td>
+        <td class="scope">OIDC sign → GHCR</td>
+        <td><span class="pill ship">Ship</span></td>
+        <td>Runs on <code>main</code> pushes only, after all blocking gates pass. The signature binds the commit, the workflow run, and the image digest.</td>
+      </tr>
+      <tr>
+        <td class="tool">OWASP ZAP</td>
+        <td class="scope">Baseline DAST against production URL</td>
+        <td><span class="pill report">Reports</span></td>
+        <td>Report-only until a triage workflow filters false positives; a baseline scan shouldn't block a deploy on noise.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="supply-chain">
+  <h2>Supply-chain hardening</h2>
+  <ul>
+    <li>Every third-party action is pinned by commit SHA. Dependabot watches the pins, so upstream changes get reviewed instead of drifting in silently.</li>
+    <li>Rails image uses a multi-stage Dockerfile: final stage runs as non-root <code>uid 1001</code>, base image pinned by SHA digest, <code>apt-get upgrade</code> applied in the final stage, <code>HEALTHCHECK</code> declared, OCI source labels present for provenance.</li>
+    <li>Image is signed <strong>by digest</strong>, not by tag, and verifiable with <code>cosign verify</code> against the sigstore transparency log.</li>
+  </ul>
+</section>
+
+<section id="infrastructure">
+  <h2>Infrastructure — AWS EKS target</h2>
+  <p>Terraform-managed end to end.</p>
+  <ul>
+    <li><strong>Network:</strong> VPC with 2 public + 2 private subnets, single NAT gateway (multi-AZ NAT would double the idle bill).</li>
+    <li><strong>Cluster:</strong> EKS 1.37 control plane, managed <code>t3.medium</code> nodegroup, OIDC provider configured for IRSA.</li>
+    <li><strong>Database:</strong> RDS Postgres in private subnets, password stored in AWS Secrets Manager and pulled into the cluster via <code>external-secrets</code>.</li>
+    <li><strong>Platform add-ons (Helm):</strong> AWS Load Balancer Controller, cert-manager, external-secrets — each bound to its own IRSA service account.</li>
+    <li><strong>TLS &amp; DNS:</strong> ACM certificate terminated at the ALB; Cloudflare CNAME fronts the public hostname.</li>
+    <li><strong>Background jobs:</strong> In-cluster Redis for Sidekiq.</li>
+    <li><strong>Lifecycle:</strong> Teardown scripted; cost shown in the gallery below.</li>
+  </ul>
+</section>
+
+<section id="cicd">
+  <h2>CI/CD</h2>
+  <p>Push to <code>main</code> triggers the full scan matrix, signs the image on pass, publishes to GHCR, and triggers a Railway redeploy against the signed digest. EKS pulls the same signed image; end-to-end automation for the EKS leg is next.</p>
+</section>
+
+<section id="proof">
+  <h2>Proof — code, live sites, signed artifacts</h2>
+  <div class="proof">
+    <a href="https://github.com/dmc2015/ielabs-sec-deploy">
+      <div class="label">Reusable security workflow</div>
+      <div class="url">github.com/dmc2015/ielabs-sec-deploy</div>
+    </a>
+    <a href="https://eks-demo.insightenginelabs.com">
+      <div class="label">Live on AWS EKS · TLS via ACM · Cloudflare</div>
+      <div class="url">eks-demo.insightenginelabs.com</div>
+    </a>
+    <a href="https://insightenginelabs.com">
+      <div class="label">Production Rails app · Railway</div>
+      <div class="url">insightenginelabs.com</div>
+    </a>
+    <a href="https://github.com/dmc2015/insightQR/pkgs/container/ielabs">
+      <div class="label">Signed container image · GHCR · cosign .sig entries</div>
+      <div class="url">github.com/dmc2015/insightQR/pkgs/container/ielabs</div>
+    </a>
+    <a href="https://github.com/dmc2015/insightQR/actions/runs/52903401473">
+      <div class="label">The 10m 44s run · scans → sign → ship</div>
+      <div class="url">github.com/dmc2015/insightQR/actions/runs/52903401473</div>
+    </a>
+    <a href="https://github.com/dmc2015/insightQR/actions">
+      <div class="label">All workflow runs</div>
+      <div class="url">github.com/dmc2015/insightQR/actions</div>
+    </a>
+  </div>
+  <p>The <code>.sig</code> entries on the GHCR package page prove the <em>ship</em> and the <em>sign</em> happened in the same workflow run — the signature is bound to the image digest and anchored in the sigstore transparency log.</p>
+</section>
+
+<section id="gallery">
+  <h2>What this looks like in practice</h2>
+
+  <figure>
+    <img src="../images/ielabs/Screenshot%202026-12-31%20at%2011.54.36%E2%80%AFAM.png" alt="AWS Cost Explorer showing EKS environment build and tear-down cost">
+    <figcaption>AWS Cost Explorer — build and tear-down cost for the EKS environment.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../images/ielabs/Screenshot%202026-12-31%20at%2012.56.43%E2%80%AFPM.png" alt="EKS cluster overview showing control plane version, nodes, and pods">
+    <figcaption>EKS cluster overview: Kubernetes 1.37 managed control plane, 2 nodes, 17 running pods, 1 managed node group, 3 IAM access entries. Account identifiers and ARNs redacted.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../images/ielabs/Screenshot%202026-12-31%20at%201.05.24%E2%80%AFPM.png" alt="Live EKS deployment at eks-demo.insightenginelabs.com">
+    <figcaption>Live EKS deployment at <code>eks-demo.insightenginelabs.com</code> — the same signed image running on a second target.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../images/ielabs/Screenshot%202026-12-31%20at%201.15.48%E2%80%AFPM.png" alt="Signed container image on GHCR with cosign signature entries">
+    <figcaption>Signed image on GHCR — <code>cosign</code> <code>.sig</code> entries alongside each tag, provable via the sigstore transparency log.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="../images/ielabs/Screenshot%202026-12-31%20at%201.16.31%E2%80%AFPM.png" alt="GitHub Actions pipeline run showing all security gates green and 10m 44s total">
+    <figcaption>Full pipeline run on <code>main</code>: Brakeman, bundler-audit, gitleaks, and Trivy all green; build + cosign sign + GHCR publish; OWASP ZAP baseline DAST against production. 10m 44s end to end.</figcaption>
+  </figure>
+</section>
+
+<footer>
+  <a href="../index.html">← Back to portfolio</a>
+</footer>
+
+</div>
+</body>
+</html>
