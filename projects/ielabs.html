@@ -226,6 +226,39 @@
     word-break: break-all;
   }
 
+  .verify {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 6px 0 14px 0;
+    font-size: 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .verify-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .verify-row code {
+    word-break: break-all;
+    background: var(--accent-soft);
+    font-size: 13px;
+  }
+  .verify-label {
+    color: var(--soft);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 600;
+    padding-top: 3px;
+  }
+  @media (max-width: 600px) {
+    .verify-row { grid-template-columns: 1fr; gap: 2px; }
+  }
+
   figure {
     margin: 20px 0 28px 0;
     background: var(--card);
@@ -277,13 +310,13 @@
 <header class="hero" id="top">
   <div class="eyebrow">Project · Platform Security</div>
   <h1>IELabs Hardened Deploy — DevSecOps Platform</h1>
-  <p class="tagline">A reusable GitHub Actions security pipeline that ships the same cosign-signed container image to two production targets: Railway (PaaS) and AWS EKS (Terraform-managed).</p>
+  <p class="tagline">A reusable GitHub Actions security pipeline that ships a <code>cosign</code>-signed container image to production on Railway (PaaS) and runs the same signed image on a Terraform-managed AWS EKS cluster.</p>
 </header>
 
 <section id="overview">
   <h2>Overview</h2>
   <p>A reusable GitHub Actions workflow — public, consumed by a production Rails app — runs SAST, SCA, secrets scanning, and container vulnerability scanning as gates; builds and <code>cosign</code>-keyless-signs the image to GHCR; and runs an OWASP ZAP baseline DAST against the live site after deploy. The signature binds the commit, the workflow run, and the image digest together, so anyone pulling the image can verify it came from that exact run.</p>
-  <p>The same signed image ships to two targets: Railway as always-on production, and a Terraform-managed AWS EKS cluster as a parallel target. Infrastructure is fully codified — VPC, EKS control plane and managed nodegroup, RDS Postgres with Secrets Manager-sourced credentials, IAM / IRSA for cluster add-ons, ACM-issued TLS at the ALB, Cloudflare DNS. Spin-up and tear-down are scripted; the EKS cluster comes up for demos and comes back down when idle.</p>
+  <p>Production runs on Railway. The same signed image also runs on a Terraform-managed AWS EKS cluster that I bring up on demand — infrastructure fully codified (VPC, EKS control plane and managed nodegroup, RDS Postgres with Secrets Manager-sourced credentials, IAM / IRSA for cluster add-ons, ACM-issued TLS at the ALB, Cloudflare DNS) with scripted spin-up and tear-down. Screenshots of a live run are in the gallery below.</p>
 </section>
 
 <section id="pipeline">
@@ -367,34 +400,29 @@
 </section>
 
 <section id="proof">
-  <h2>Proof — code, live sites, signed artifacts</h2>
+  <h2>Proof</h2>
   <div class="proof">
     <a href="https://github.com/dmc2015/ielabs-sec-deploy">
-      <div class="label">Reusable security workflow</div>
+      <div class="label">Reusable security workflow · source</div>
       <div class="url">github.com/dmc2015/ielabs-sec-deploy</div>
     </a>
-    <a href="https://eks-demo.insightenginelabs.com">
-      <div class="label">Live on AWS EKS · TLS via ACM · Cloudflare</div>
-      <div class="url">eks-demo.insightenginelabs.com</div>
-    </a>
     <a href="https://insightenginelabs.com">
-      <div class="label">Production Rails app · Railway</div>
+      <div class="label">Live production app · Railway</div>
       <div class="url">insightenginelabs.com</div>
     </a>
-    <a href="https://github.com/dmc2015/insightQR/pkgs/container/ielabs">
-      <div class="label">Signed container image · GHCR · cosign .sig entries</div>
-      <div class="url">github.com/dmc2015/insightQR/pkgs/container/ielabs</div>
-    </a>
-    <a href="https://github.com/dmc2015/insightQR/actions/runs/52903401473">
-      <div class="label">The 10m 44s run · scans → sign → ship</div>
-      <div class="url">github.com/dmc2015/insightQR/actions/runs/52903401473</div>
-    </a>
-    <a href="https://github.com/dmc2015/insightQR/actions">
-      <div class="label">All workflow runs</div>
-      <div class="url">github.com/dmc2015/insightQR/actions</div>
+    <a href="https://search.sigstore.dev/?subject=https://github.com/dmc2015/ielabs-sec-deploy/.github/workflows/ci.yml">
+      <div class="label">Every signing event · sigstore Rekor transparency log</div>
+      <div class="url">search.sigstore.dev · subject=…/ielabs-sec-deploy/…/ci.yml</div>
     </a>
   </div>
-  <p>The <code>.sig</code> entries on the GHCR package page prove the <em>ship</em> and the <em>sign</em> happened in the same workflow run — the signature is bound to the image digest and anchored in the sigstore transparency log.</p>
+  <p>The image itself lives in a private registry, but the signatures are published to the public sigstore Rekor transparency log. The link above returns every <code>ielabs-sec-deploy</code> signing event — issuer, workflow subject, source commit, and image digest — without needing GHCR access.</p>
+  <div class="verify">
+    <div class="verify-row"><span class="verify-label">Issuer</span><code>https://token.actions.githubusercontent.com</code></div>
+    <div class="verify-row"><span class="verify-label">Signing identity</span><code>https://github.com/dmc2015/ielabs-sec-deploy/.github/workflows/ci.yml@ac187873ab83c34ef510a3418310580ef655c0db</code></div>
+    <div class="verify-row"><span class="verify-label">Source commit</span><code>6f41b51d4ba558b9363e303fc2bc85c4007f0266</code></div>
+    <div class="verify-row"><span class="verify-label">Image digest</span><code>sha256:e2af19042e5bd3acf9cfd57dee79d4d1059ac6c2d65b7baaf1324c77d943202c</code></div>
+    <div class="verify-row"><span class="verify-label">Rekor entry</span><a href="https://rekor.sigstore.dev/api/v1/log/entries?logIndex=4661980945">log index 4661980945</a></div>
+  </div>
 </section>
 
 <section id="gallery">
